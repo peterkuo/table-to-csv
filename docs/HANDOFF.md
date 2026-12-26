@@ -43,3 +43,11 @@
   - iOS Safari / Android Chrome 實機剪貼簿 `text/html` 貼上權限、`navigator.clipboard.read()` 支援度、主畫面安裝與離線單檔開啟仍待實機補測（不支援 Clipboard API 讀權限的環境已自動提示改用 `Ctrl+V / ⌘V` 直接貼入輸入框）。
   - 預覽區預設渲染前 200 列以確保大表流暢（可點「顯示全部列」，匯出永遠含全部資料）。
   - 未推送 GitHub、未啟用 Pages、尚未驗證線上 GoatCounter 後台入帳與搜尋引擎索引。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T18:50:01.405Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/table-to-csv（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/table-to-csv/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs table-to-csv --sync --queue` 投遞至 `webApps` 待合批收錄。

@@ -1,6 +1,6 @@
 {
-  "name": "table-to-csv",
-  "short_name": "table-to-csv",
+  "name": "Table to CSV",
+  "short_name": "Table to CSV",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

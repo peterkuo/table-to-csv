@@ -38,9 +38,12 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  const stripped = html
+    .replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '')
+    .replace(/<a id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=[^"&]+&amp;lang=en"/);
+  assert.match(html, /id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer"/);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
@@ -155,7 +158,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', hasWorkInProgress:() => busy,
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -344,4 +347,63 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('parser handles TSV, CSV quotes, semicolon CSV, Markdown, spaces, cleaning, transpose and exports', () => {
+  const TableParser = createRequire(import.meta.url)('../parser.js');
+
+  // RFC 4180 CSV with quoted comma, escaped quote and embedded newline
+  const csvSample = 'Item,Note,Amount\r\n"Tea, Oolong","He said ""hi""\nline2","NT$1,250"\r\n\r\nCoffee,"ok",800\r\n';
+  const csvParsed = TableParser.parseTable(csvSample);
+  assert.equal(csvParsed.format, 'csv');
+  assert.equal(csvParsed.suggestedHeader, true);
+  assert.equal(csvParsed.rows.length, 4);
+
+  const cleaned = TableParser.transformTable(csvParsed.rows, { trim: true, stripThousands: true, skipEmpty: true });
+  assert.equal(cleaned.emptyRemoved, 1);
+  assert.equal(cleaned.rows.length, 3);
+  assert.equal(cleaned.rows[1][0], 'Tea, Oolong');
+  assert.equal(cleaned.rows[1][1], 'He said "hi" line2');
+  assert.equal(cleaned.rows[1][2], 'NT$1250');
+
+  // Prose commas must NEVER be stripped
+  assert.equal(TableParser.stripThousandsFromValue('Taipei, Taiwan'), 'Taipei, Taiwan');
+  assert.equal(TableParser.stripThousandsFromValue('1, 2, 3'), '1, 2, 3');
+  assert.equal(TableParser.stripThousandsFromValue('(1,234.50)'), '(1234.50)');
+  assert.equal(TableParser.stripThousandsFromValue('-$1,234,567.89'), '-$1234567.89');
+
+  // BOM CSV export + RFC 4180 quoting
+  const csvOut = TableParser.toCSV(cleaned.rows, true);
+  assert.ok(csvOut.startsWith('\uFEFFItem,Note,Amount\r\n'));
+  assert.ok(csvOut.includes('"Tea, Oolong"'));
+  assert.ok(csvOut.includes('"He said ""hi"" line2"'));
+
+  // Markdown table with escaped pipe & alignment row
+  const mdSample = '| Name | Label | Qty |\n| :--- | :---: | ---: |\n| A \\| B | x | 1,200 |\n';
+  const mdParsed = TableParser.parseTable(mdSample);
+  assert.equal(mdParsed.format, 'markdown');
+  assert.equal(mdParsed.rows.length, 2);
+  assert.equal(mdParsed.rows[1][0], 'A | B');
+  const mdCleaned = TableParser.transformTable(mdParsed.rows, { trim: true, stripThousands: true, skipEmpty: true });
+  assert.match(TableParser.toMarkdown(mdCleaned.rows, true), /\| A \\\| B \| x \| 1200 \|/);
+  assert.match(TableParser.toMarkdown(mdCleaned.rows, true), /\| --- \| --- \| ---: \|/);
+
+  // Semicolon CSV detection
+  const semiSample = 'Name;City;Price\nAlice;Berlin;1,20\nBob;Munich;3,40\n';
+  assert.equal(TableParser.parseTable(semiSample).format, 'semicolon');
+
+  // Space-aligned PDF/CLI table
+  const spaceSample = 'ITEM        QTY   PRICE\nApple        10   1,200\nGreen Tea    25     450\n';
+  const spaceParsed = TableParser.parseTable(spaceSample);
+  assert.equal(spaceParsed.format, 'spaces');
+  assert.equal(spaceParsed.rows[1][0], 'Apple');
+  assert.equal(spaceParsed.rows[2][0], 'Green Tea');
+
+  // Transpose & column filtering & JSON unique headers
+  const transposed = TableParser.transformTable([['A', 'B'], ['1', '2'], ['3', '4']], { transpose: true });
+  assert.deepEqual(transposed.rows, [['A', '1', '3'], ['B', '2', '4']]);
+  const kept = TableParser.filterColumns([['A', 'B', 'C'], ['1', '2', '3']], new Set([1]));
+  assert.deepEqual(kept, [['A', 'C'], ['1', '3']]);
+  const jsonOut = JSON.parse(TableParser.toJSON([['Name', 'Name', ''], ['a', 'b', 'c']], true));
+  assert.deepEqual(jsonOut, [{ Name: 'a', Name_2: 'b', column_3: 'c' }]);
 });

@@ -5,102 +5,933 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="table-to-csv — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Table to Clean CSV — paste HTML, Excel, PDF, CSV, or Markdown tables and export clean UTF-8 BOM CSV, TSV, Markdown, or JSON locally with zero uploads.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="table-to-csv">
-  <meta property="og:description" content="table-to-csv — a simple offline counter for phones, tablets and desktops.">
-  <title>table-to-csv</title>
+  <meta property="og:title" content="Table to CSV">
+  <meta property="og:description" content="Paste HTML, Excel, PDF, CSV, or Markdown tables and export clean UTF-8 BOM CSV, TSV, Markdown, or JSON 100% locally.">
+  <title>Table to CSV</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #f0ede3;
+  --ink: #222e26;
+  --muted: #58635b;
+  --accent: #2e5946;
+  --accent-hover: #244737;
+  --accent-soft: #e3ece7;
+  --line: #ddd9cf;
+  --line-strong: #c8c3b6;
+  --danger: #9c3830;
+  --danger-bg: #f6e7e5;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 20px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { position:fixed; inset:auto auto calc(env(safe-area-inset-bottom,0px) + 18px) 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { opacity:1 }
+html, body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 2px;
+}
+
+.title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.title-group strong {
+  font-size: 1.18rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  white-space: nowrap;
+}
+
+.beta-badge { color: var(--accent); font-weight: 600; }
+.author-by { color: var(--muted); }
+
+/* Controls base */
+button, select, textarea, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, select, #offline {
+  min-height: var(--tap-min);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  font-size: 0.94rem;
+  font-weight: 550;
+  background: var(--surface-alt);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+button svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.icon-btn:hover { background: var(--surface-alt); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fffef9;
+  border-color: var(--accent);
+  padding: 10px 18px;
+  font-weight: 600;
+}
+
+.btn-primary:not(:disabled):hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+
+.btn-secondary:not(:disabled):hover { background: #e5e1d5; }
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:not(:disabled):hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.btn-clear:not(:disabled):hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-link {
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 0.9rem;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.card-label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.detect-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge:empty { display: none; }
+
+#formatSelect {
+  min-height: 44px;
+  min-width: 104px;
+  padding-inline: 10px;
+}
+
+/* Input area */
+#inputText {
+  width: 100%;
+  min-height: 112px;
+  max-height: 260px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fcfbf6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink);
+  user-select: text;
+}
+
+#inputText::placeholder { color: #78827a; }
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Preview section */
+.preview-card {
+  flex: 1 1 auto;
+  min-height: 240px;
+}
+
+.preview-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.stats {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.options-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.86rem;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.chip-toggle input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.chip-toggle:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: #b7ccc0;
+  color: var(--ink);
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.preview-scroll {
+  width: 100%;
+  max-height: min(52vh, 460px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fcfbf6;
+  -webkit-overflow-scrolling: touch;
+}
+
+.empty-state {
+  min-height: 148px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.92rem;
+}
+
+/* Preview table */
+#previewTable {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#previewTable th,
+#previewTable td {
+  padding: 7px 11px;
+  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  max-width: 280px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+#previewTable tr > :last-child { border-inline-end: 0; }
+#previewTable tbody tr:last-child td { border-bottom: 0; }
+
+#previewTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-alt);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#previewTable .row-num {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #f5f2e9;
+  color: var(--muted);
+  text-align: end;
+  min-width: 40px;
+  max-width: 56px;
+  font-size: 0.78rem;
+  user-select: none;
+}
+
+#previewTable thead .row-num {
+  z-index: 3;
+  background: #e9e5d8;
+}
+
+.col-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 28px;
+  max-width: 240px;
+}
+
+.col-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.col-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#previewTable .col-excluded {
+  background: #f1efea;
+  color: #8c948e;
+  text-decoration: line-through;
+}
+
+#previewTable thead .col-excluded {
+  background: #eae7df;
+}
+
+.preview-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Export bar */
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.export-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(94vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #1c241f59; }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 1.2rem; }
+h3 { margin: 1.1rem 0 0.3rem; font-size: 0.98rem; }
+p { margin: 0.25rem 0 0.65rem; font-size: 0.93rem; }
+
+.dialog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.lang-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+#language {
+  min-width: max(7.6rem, 118px);
+  max-width: 14rem;
+}
+
+.share-btn {
+  background: var(--surface);
+}
+
+.help-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.privacy-note {
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.beta-note {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+#offline:hover { background: #e5e1d5; }
+#offline small { color: var(--muted); font-weight: 400; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.92rem;
+}
+
+/* Version history */
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  min-width: 48px;
+  min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
+
+/* Top-layer toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 28rem);
+  box-shadow: 0 8px 24px #0000002e;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+#toast:popover-open,
+#toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#toast:not(.show):not(:popover-open) { display: none; }
+
+#toastUndo {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e3ece7;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+#toastUndo[hidden] { display: none; }
+
+/* Mobile layout adjustments */
+@media (max-width: 640px) {
+  .card { padding: 12px; border-radius: 14px; }
+  .export-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  .btn-primary { width: 100%; }
+  .export-secondary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .export-secondary button {
+    padding: 8px 6px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+  .export-secondary svg { width: 14px; height: 14px; flex: 0 0 14px; }
+  .action-row { gap: 6px; }
+  .action-group button, .btn-clear { padding: 8px 10px; font-size: 0.88rem; }
+  .preview-scroll { max-height: min(44vh, 360px); }
+  #inputText { min-height: 92px; }
+}
+
+@media (max-width: 420px) {
+  .export-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">table-to-csv</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appTitle">Table to CSV</strong>
+        <small class="meta-line" dir="ltr"><span id="version"></span><span class="beta-badge"> · Beta</span> <span class="author-by">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section class="card input-card" aria-labelledby="inputLabel">
+      <div class="card-head">
+        <label id="inputLabel" for="inputText" class="card-label" data-text="inputLabel">Paste table</label>
+        <div class="detect-group">
+          <span id="detectedBadge" class="badge" aria-live="polite"></span>
+          <select id="formatSelect" aria-label="Input format">
+            <option value="auto" data-text="fmtAuto">Auto</option>
+            <option value="html" data-text="fmtHtml">HTML</option>
+            <option value="tsv" data-text="fmtTsv">TSV (Tab)</option>
+            <option value="csv" data-text="fmtCsv">CSV (,)</option>
+            <option value="semicolon" data-text="fmtSemi">CSV (;)</option>
+            <option value="markdown" data-text="fmtMd">Markdown</option>
+            <option value="spaces" data-text="fmtSpaces">Spaces / PDF</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea id="inputText" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste from a web page, Excel, PDF, CSV, or Markdown…" data-placeholder="inputPlaceholder"></textarea>
+
+      <div class="action-row">
+        <div class="action-group">
+          <button id="pasteBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            <span data-text="pasteBtn">Paste</span>
+          </button>
+          <button id="sampleBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+            <span data-text="sampleBtn">Load sample</span>
+          </button>
+        </div>
+        <button id="clearBtn" type="button" class="btn-ghost btn-clear">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+          <span data-text="clearBtn">Clear</span>
+        </button>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <section class="card preview-card" aria-labelledby="previewHeading">
+      <div class="card-head preview-head">
+        <div class="preview-title-wrap">
+          <h2 id="previewHeading" class="card-label" data-text="previewTitle">Preview</h2>
+          <span id="statsText" class="stats" dir="ltr" aria-live="polite"></span>
+        </div>
+        <button id="restoreColsBtn" type="button" class="btn-link" hidden data-text="restoreCols">Restore all columns</button>
+      </div>
+
+      <div class="options-bar" role="group" aria-label="Cleaning options" id="cleanOptionsGroup">
+        <label class="chip-toggle">
+          <input id="optHeader" type="checkbox" checked>
+          <span data-text="optHeader">Header row</span>
+        </label>
+        <label class="chip-toggle">
+          <input id="optTrim" type="checkbox" checked>
+          <span data-text="optTrim">Trim spaces</span>
+        </label>
+        <label class="chip-toggle">
+          <input id="optStripThousands" type="checkbox" checked>
+          <span data-text="optStripThousands">Strip thousands ,</span>
+        </label>
+        <label class="chip-toggle">
+          <input id="optSkipEmpty" type="checkbox" checked>
+          <span data-text="optSkipEmpty">Skip empty rows</span>
+        </label>
+        <button id="optTranspose" type="button" class="chip-btn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          <span data-text="optTranspose">Transpose</span>
+        </button>
+      </div>
+
+      <div id="previewScroll" class="preview-scroll" role="region" aria-labelledby="previewHeading" tabindex="0">
+        <div id="emptyState" class="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="10" y1="4" x2="10" y2="20"/></svg>
+          <p data-text="emptyHint">Paste any table above. Processed 100% locally — nothing is ever uploaded.</p>
+        </div>
+        <table id="previewTable" hidden></table>
+      </div>
+      <div id="previewFooter" class="preview-footer" hidden>
+        <span id="truncatedNote" class="truncated-note"></span>
+        <button id="showAllRowsBtn" type="button" class="btn-link" hidden data-text="showAllRows">Show all rows</button>
+      </div>
+    </section>
+
+    <section class="export-bar" aria-label="Export options" id="exportBar">
+      <button id="exportCsvBtn" type="button" class="btn-primary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span data-text="exportCsv">Download CSV (UTF-8 BOM)</span>
+      </button>
+      <div class="export-secondary">
+        <button id="copyTsvBtn" type="button" class="btn-secondary" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyTsv">Copy TSV</span>
+        </button>
+        <button id="exportTsvBtn" type="button" class="btn-secondary" disabled data-text="exportTsv">TSV</button>
+        <button id="exportMdBtn" type="button" class="btn-secondary" disabled data-text="exportMd">Markdown</button>
+        <button id="exportJsonBtn" type="button" class="btn-secondary" disabled data-text="exportJson">JSON</button>
+      </div>
+    </section>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" type="button" class="icon-btn" aria-label="Close">×</button>
     </form>
+
+    <div class="dialog-toolbar">
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareAppBtn" type="button" class="btn-secondary share-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span data-text="shareApp">Copy tool link</span>
+      </button>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="howTitle">Quick guide</h3>
+      <p data-text="howBody"></p>
+      <p class="privacy-note" data-text="privacyBody"></p>
+      <p class="beta-note" data-text="betaNote"></p>
+    </div>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=table-to-csv&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -126,7 +957,11 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
@@ -163,7 +998,57 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -194,7 +1079,57 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appTitle": "萬用表格轉 CSV",
+    "inputLabel": "貼上表格",
+    "formatLabel": "輸入格式",
+    "fmtAuto": "自動偵測",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV（Tab）",
+    "fmtCsv": "CSV（逗號）",
+    "fmtSemi": "CSV（分號）",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "空白／PDF",
+    "inputPlaceholder": "從網頁、Excel、PDF、CSV 或 Markdown 複製後直接貼上…",
+    "pasteBtn": "貼上",
+    "sampleBtn": "載入範例",
+    "clearBtn": "清除",
+    "previewTitle": "互動預覽",
+    "cleanOptionsLabel": "整理選項",
+    "optHeader": "首列為表頭",
+    "optTrim": "清除前後空白",
+    "optStripThousands": "移除千分位 ,",
+    "optSkipEmpty": "跳過空列",
+    "optTranspose": "轉置行列",
+    "restoreCols": "還原全部欄位",
+    "emptyHint": "在上方貼上任何表格即可預覽。100% 本機處理，資料絕不上傳。",
+    "showAllRows": "顯示全部列",
+    "exportBarLabel": "匯出選項",
+    "exportCsv": "下載 CSV（UTF-8 BOM）",
+    "copyTsv": "複製 TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "複製工具網址",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "undo": "復原",
+    "howTitle": "快速說明",
+    "howBody": "從網頁、Excel、Google 試算表、PDF、CSV 或 Markdown 複製表格後直接貼入（支援自動讀取剪貼簿 text/html 表格）。點擊預覽表頭的勾選框即可排除不需要的欄位，可一鍵清除前後空白與數字千分位、轉置行列，並匯出含 UTF-8 BOM 的 CSV（Windows Excel 開啟中文零亂碼）、TSV、Markdown 表格或 JSON。",
+    "privacyBody": "100% 本機零上傳：你貼上的表格只暫存在瀏覽器記憶體中，不會寫入本機儲存空間，也不會傳送到任何伺服器。",
+    "betaNote": "Beta 首版已提供完整繁體中文與英文介面，其餘語系的工具文字暫時回退英文。",
+    "statsSummary": "{rows} 列 · 保留 {kept}/{total} 欄",
+    "colFallback": "第 {n} 欄",
+    "toggleColAria": "保留欄位 {name}",
+    "noColsSelected": "請至少勾選 1 個欄位才能匯出。",
+    "previewTruncated": "僅預覽前 {shown} 列，共 {total} 列（匯出時包含全部資料）。",
+    "parsedToast": "已偵測 {fmt} · {rows} 列",
+    "pasteManualHint": "請在輸入框按 Ctrl+V 或 ⌘V 貼上（支援 HTML 富文字表格）。",
+    "clearedToast": "已清除內容",
+    "exportedToast": "已下載 {fmt}",
+    "copiedTsvToast": "已複製乾淨 TSV",
+    "linkCopiedToast": "已複製工具網址",
+    "copyFailed": "無法自動複製，請手動選取。",
+    "errorGeneric": "發生未預期錯誤，請清除或重新載入。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -225,7 +1160,57 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "ja": {
     "name": "日本語",
@@ -256,7 +1241,57 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "ko": {
     "name": "한국어",
@@ -287,7 +1322,57 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "es": {
     "name": "Español",
@@ -318,7 +1403,57 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "pt": {
     "name": "Português",
@@ -349,7 +1484,57 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "fr": {
     "name": "Français",
@@ -380,7 +1565,57 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "de": {
     "name": "Deutsch",
@@ -411,7 +1646,57 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "it": {
     "name": "Italiano",
@@ -442,7 +1727,57 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "ru": {
     "name": "Русский",
@@ -473,7 +1808,57 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "tr": {
     "name": "Türkçe",
@@ -504,7 +1889,57 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "ar": {
     "name": "العربية",
@@ -535,7 +1970,57 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "hi": {
     "name": "हिन्दी",
@@ -566,7 +2051,57 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "bn": {
     "name": "বাংলা",
@@ -597,7 +2132,57 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -628,7 +2213,57 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -659,7 +2294,57 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   },
   "th": {
     "name": "ไทย",
@@ -690,7 +2375,57 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appTitle": "Table to CSV",
+    "inputLabel": "Paste table",
+    "formatLabel": "Input format",
+    "fmtAuto": "Auto",
+    "fmtHtml": "HTML",
+    "fmtTsv": "TSV (Tab)",
+    "fmtCsv": "CSV (,)",
+    "fmtSemi": "CSV (;)",
+    "fmtMd": "Markdown",
+    "fmtSpaces": "Spaces / PDF",
+    "inputPlaceholder": "Paste from a web page, Excel, PDF, CSV, or Markdown…",
+    "pasteBtn": "Paste",
+    "sampleBtn": "Load sample",
+    "clearBtn": "Clear",
+    "previewTitle": "Preview",
+    "cleanOptionsLabel": "Cleaning options",
+    "optHeader": "Header row",
+    "optTrim": "Trim spaces",
+    "optStripThousands": "Strip thousands ,",
+    "optSkipEmpty": "Skip empty rows",
+    "optTranspose": "Transpose",
+    "restoreCols": "Restore all columns",
+    "emptyHint": "Paste any table above. Processed 100% locally — nothing is ever uploaded.",
+    "showAllRows": "Show all rows",
+    "exportBarLabel": "Export options",
+    "exportCsv": "Download CSV (UTF-8 BOM)",
+    "copyTsv": "Copy TSV",
+    "exportTsv": "TSV",
+    "exportMd": "Markdown",
+    "exportJson": "JSON",
+    "shareApp": "Copy tool link",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "undo": "Undo",
+    "howTitle": "Quick guide",
+    "howBody": "Copy any table from a web page, Excel, Google Sheets, PDF, CSV, or Markdown and paste it into the input box. Toggle columns in the preview header to exclude unwanted fields, clean extra spaces or thousands commas, transpose rows and columns, and export as UTF-8 BOM CSV (opens cleanly in Windows Excel without garbled characters), TSV, Markdown, or JSON.",
+    "privacyBody": "100% local processing: your pasted tables are kept in memory only, never saved to storage, and never uploaded anywhere.",
+    "betaNote": "Beta release: full English and Traditional Chinese UI included; other interface strings temporarily fall back to English.",
+    "statsSummary": "{rows} rows · {kept}/{total} cols",
+    "colFallback": "Col {n}",
+    "toggleColAria": "Include column {name}",
+    "noColsSelected": "Select at least 1 column to export.",
+    "previewTruncated": "Showing first {shown} of {total} rows (export includes all rows).",
+    "parsedToast": "Detected {fmt} · {rows} rows",
+    "pasteManualHint": "Press Ctrl+V / ⌘V in the input box to paste (rich HTML supported).",
+    "clearedToast": "Cleared",
+    "exportedToast": "Downloaded {fmt}",
+    "copiedTsvToast": "Copied clean TSV",
+    "linkCopiedToast": "Tool link copied",
+    "copyFailed": "Copy unavailable. Select text manually.",
+    "errorGeneric": "Something went wrong. Please clear or reload."
   }
 };
 
@@ -715,73 +2450,1173 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.TableParser = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const MAX_COLSPAN = 200;
+  const MAX_ROWSPAN = 1000;
+  const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
+  const CURRENCY_PREFIX = '(?:NT\\$|US\\$|HK\\$|TW\\$|CA\\$|A\\$|S\\$|[$€£¥￥₩₹])';
+  const CURRENCY_SUFFIX = '(?:USD|TWD|NTD|EUR|GBP|JPY|CNY|RMB|HKD|KRW|SGD|AUD|CAD|元|%)';
+  const GROUPED_NUM = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?';
+  const NUM_WITH_COMMAS_RE = new RegExp(
+    '^([+\\-−]?\\s*' + CURRENCY_PREFIX + '?\\s*[+\\-−]?)(' + GROUPED_NUM + ')(\\s*' + CURRENCY_SUFFIX + '?)?$',
+    'i'
+  );
+  const ACCT_PAREN_RE = new RegExp(
+    '^\\(\\s*(' + CURRENCY_PREFIX + '?\\s*)(' + GROUPED_NUM + ')(\\s*' + CURRENCY_SUFFIX + '?)?\\s*\\)$',
+    'i'
+  );
+  const PLAIN_NUMBER_RE = /^[+\-−]?\s*(?:NT\$|US\$|HK\$|TW\$|CA\$|A\$|S\$|[$€£¥￥₩₹])?\s*[+\-−]?\d[\d,]*(?:\.\d+)?\s*%?$/i;
+  const MD_SEP_CELL_RE = /^:?-{2,}:?$/;
+  const ASCII_RULE_RE = /^\s*[+┌┬┐├┼┤└┴┘═─\-=+|│║\s]+\s*$/;
+  const HAS_RULE_CHARS_RE = /[+┌┬┐├┼┤└┴┘─═\-=]{3,}/;
+
+  function normalizeLineEndings(text) {
+    return String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  }
+
+  function rectangularize(rows) {
+    let maxCols = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].length > maxCols) maxCols = rows[i].length;
+    }
+    return rows.map(r => {
+      if (r.length === maxCols) return r.slice();
+      const copy = r.slice();
+      while (copy.length < maxCols) copy.push('');
+      return copy;
+    });
+  }
+
+  function extractCellText(cell) {
+    const clone = cell.cloneNode(true);
+    const junk = clone.querySelectorAll('script, style, noscript');
+    for (const node of junk) node.remove();
+    const breaks = clone.querySelectorAll('br');
+    for (const br of breaks) br.replaceWith('\n');
+    const blocks = clone.querySelectorAll('p, div, li');
+    for (let i = 0; i < blocks.length; i++) {
+      if (i > 0 && blocks[i].parentNode) {
+        blocks[i].parentNode.insertBefore(clone.ownerDocument.createTextNode('\n'), blocks[i]);
+      }
+    }
+    return String(clone.textContent ?? '').replace(/\u00A0/g, ' ').replace(ZERO_WIDTH_RE, '');
+  }
+
+  function tableElementToRows(table) {
+    const sections = [];
+    const thead = table.querySelectorAll(':scope > thead > tr');
+    const tbodies = table.querySelectorAll(':scope > tbody > tr');
+    const direct = table.querySelectorAll(':scope > tr');
+    const tfoot = table.querySelectorAll(':scope > tfoot > tr');
+    for (const tr of thead) sections.push({ tr, inHead: true });
+    for (const tr of tbodies) sections.push({ tr, inHead: false });
+    for (const tr of direct) sections.push({ tr, inHead: false });
+    for (const tr of tfoot) sections.push({ tr, inHead: false });
+    const rowsData = sections.length ? sections : [...table.querySelectorAll('tr')].map(tr => ({ tr, inHead: false }));
+
+    const grid = [];
+    let firstRowHasHeaderTag = false;
+    for (let r = 0; r < rowsData.length; r++) {
+      const { tr, inHead } = rowsData[r];
+      if (!grid[r]) grid[r] = [];
+      let c = 0;
+      const cells = [...tr.children].filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+      if (r === 0 && (inHead || (cells.length > 0 && cells.every(el => el.tagName === 'TH')))) {
+        firstRowHasHeaderTag = true;
+      }
+      for (const cell of cells) {
+        while (grid[r][c] !== undefined) c++;
+        const rawText = extractCellText(cell);
+        const colSpan = Math.min(MAX_COLSPAN, Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1));
+        const rowSpan = Math.min(MAX_ROWSPAN, Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1));
+        for (let dr = 0; dr < rowSpan; dr++) {
+          const rr = r + dr;
+          if (!grid[rr]) grid[rr] = [];
+          for (let dc = 0; dc < colSpan; dc++) {
+            const cc = c + dc;
+            grid[rr][cc] = rawText;
+          }
+        }
+        c += colSpan;
+      }
+    }
+    const cleanRows = grid.map(row => row.map(v => (v === undefined ? '' : v)));
+    return { rows: rectangularize(cleanRows), firstRowHasHeaderTag };
+  }
+
+  function parseHtmlTable(html) {
+    if (!html || !/<(?:table|tr|td|th)\b/i.test(html)) return null;
+    if (typeof DOMParser === 'undefined') return null;
+    let source = String(html);
+    if (!/<table\b/i.test(source)) {
+      source = '<table><tbody>' + (/<tr\b/i.test(source) ? source : '<tr>' + source + '</tr>') + '</tbody></table>';
+    }
+    const doc = new DOMParser().parseFromString(source, 'text/html');
+    const tables = [...doc.querySelectorAll('table')];
+    if (!tables.length) return null;
+    let best = null;
+    let bestScore = 0;
+    for (const table of tables) {
+      const parsed = tableElementToRows(table);
+      const rCount = parsed.rows.length;
+      const cCount = rCount ? parsed.rows[0].length : 0;
+      const nonEmpty = parsed.rows.reduce((sum, row) => sum + row.filter(v => v.trim() !== '').length, 0);
+      const hasNested = table.querySelector('table') !== null;
+      const score = nonEmpty * 10 + (rCount * cCount) - (hasNested ? 100000 : 0);
+      if (nonEmpty > 0 && (best === null || score > bestScore)) {
+        best = parsed;
+        bestScore = score;
+      }
+    }
+    if (!best || !best.rows.length) return null;
+    return { format: 'html', rows: best.rows, headerHint: best.firstRowHasHeaderTag };
+  }
+
+  function parseDelimited(text, delimiter) {
+    const input = normalizeLineEndings(text);
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (input[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"' && field.length === 0) {
+        inQuotes = true;
+      } else if (ch === delimiter) {
+        row.push(field);
+        field = '';
+      } else if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    // Remove single trailing completely-empty line artifact from final newline.
+    while (rows.length > 1 && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') {
+      rows.pop();
+    }
+    return rectangularize(rows);
+  }
+
+  function splitMarkdownRow(line, sepChar) {
+    const trimmed = line.trim();
+    const cells = [];
+    let cur = '';
+    for (let i = 0; i < trimmed.length; i++) {
+      const ch = trimmed[i];
+      if (ch === '\\' && trimmed[i + 1] === sepChar) {
+        cur += sepChar;
+        i++;
+      } else if (ch === sepChar) {
+        cells.push(cur);
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cells.push(cur);
+    if (trimmed.startsWith(sepChar) && cells.length > 1) cells.shift();
+    if (trimmed.endsWith(sepChar) && !trimmed.endsWith('\\' + sepChar) && cells.length > 1) cells.pop();
+    return cells.map(c => c.trim());
+  }
+
+  function isMarkdownSeparatorLine(line, sepChar) {
+    if (!line.includes('-') || !line.includes(sepChar)) {
+      return /^:?-{2,}:?$/.test(line.trim());
+    }
+    const parts = splitMarkdownRow(line, sepChar);
+    return parts.length >= 1 && parts.every(p => MD_SEP_CELL_RE.test(p.replace(/\s+/g, '')));
+  }
+
+  function parseMarkdownTable(text) {
+    const lines = normalizeLineEndings(text).split('\n').filter(l => l.trim() !== '');
+    if (!lines.length) return [];
+    const hasBoxBar = lines.some(l => l.includes('│') || l.includes('║'));
+    const sepChar = hasBoxBar ? (lines.some(l => l.includes('│')) ? '│' : '║') : '|';
+    const rows = [];
+    for (const line of lines) {
+      if (HAS_RULE_CHARS_RE.test(line) && ASCII_RULE_RE.test(line)) continue;
+      if (isMarkdownSeparatorLine(line, sepChar)) continue;
+      if (line.includes(sepChar)) {
+        rows.push(splitMarkdownRow(line, sepChar));
+      } else {
+        rows.push([line.trim()]);
+      }
+    }
+    return rectangularize(rows);
+  }
+
+  function parseSpaceAligned(text) {
+    const lines = normalizeLineEndings(text).split('\n');
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    const rows = lines.map(line => {
+      if (line.trim() === '') return [''];
+      return line.trim().split(/\s{2,}|\t+/);
+    });
+    return rectangularize(rows);
+  }
+
+  function countUnquoted(line, delim) {
+    let count = 0;
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') i++;
+        else inQuotes = !inQuotes;
+      } else if (!inQuotes && ch === delim) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function delimiterConsistencyScore(lines, delim) {
+    const sample = lines.slice(0, 20);
+    const counts = sample.map(l => countUnquoted(l, delim));
+    const nonZero = counts.filter(c => c > 0);
+    if (!nonZero.length) return 0;
+    const avg = nonZero.reduce((a, b) => a + b, 0) / nonZero.length;
+    const matchRatio = nonZero.length / sample.length;
+    const variance = nonZero.reduce((s, c) => s + Math.abs(c - avg), 0) / nonZero.length;
+    return matchRatio * (avg + 1) / (1 + variance);
+  }
+
+  function detectFormat(text, html) {
+    if (html && /<(?:table|tr|td|th)\b/i.test(html)) return 'html';
+    const norm = normalizeLineEndings(text).trim();
+    if (!norm) return 'tsv';
+    if (/<table\b/i.test(norm) && /<\/table>/i.test(norm)) return 'html';
+
+    const lines = norm.split('\n').filter(l => l.trim() !== '').slice(0, 30);
+    const pipeLines = lines.filter(l => l.includes('|') || l.includes('│') || l.includes('║'));
+    const hasMdSep = lines.some(l => isMarkdownSeparatorLine(l, '|'));
+    const hasAsciiBox = lines.some(l => HAS_RULE_CHARS_RE.test(l) && ASCII_RULE_RE.test(l));
+    if (pipeLines.length >= Math.max(1, Math.floor(lines.length * 0.6)) && (hasMdSep || hasAsciiBox || pipeLines.length >= 2)) {
+      return 'markdown';
+    }
+
+    const tabScore = delimiterConsistencyScore(lines, '\t');
+    const commaScore = delimiterConsistencyScore(lines, ',');
+    const semiScore = delimiterConsistencyScore(lines, ';');
+    const tabCols = lines.filter(l => l.includes('\t')).length;
+    if (tabCols >= Math.max(1, Math.ceil(lines.length * 0.5)) && tabScore >= commaScore * 0.85 && tabScore >= semiScore * 0.85) {
+      return 'tsv';
+    }
+    if (semiScore > commaScore && semiScore >= 1.1) return 'semicolon';
+    if (commaScore >= 1.1) return 'csv';
+
+    const multiSpaceLines = lines.filter(l => /\S\s{2,}\S/.test(l)).length;
+    if (multiSpaceLines >= Math.max(1, Math.ceil(lines.length * 0.5))) return 'spaces';
+    if (commaScore > 0) return 'csv';
+    if (tabScore > 0) return 'tsv';
+    if (semiScore > 0) return 'semicolon';
+    return 'tsv';
+  }
+
+  function guessHasHeader(rows, headerHint) {
+    if (!rows.length) return false;
+    if (rows.length === 1) return Boolean(headerHint);
+    if (headerHint) return true;
+    const head = rows[0];
+    const body = rows.slice(1, Math.min(rows.length, 21));
+    const headNonEmpty = head.filter(c => String(c).trim() !== '');
+    if (!headNonEmpty.length) return false;
+    const headNumeric = headNonEmpty.filter(c => PLAIN_NUMBER_RE.test(String(c).trim())).length;
+    let bodyNumeric = 0;
+    let bodyTotal = 0;
+    for (const r of body) {
+      for (const c of r) {
+        const s = String(c).trim();
+        if (!s) continue;
+        bodyTotal++;
+        if (PLAIN_NUMBER_RE.test(s)) bodyNumeric++;
+      }
+    }
+    if (headNumeric === 0 && bodyNumeric > 0 && bodyTotal > 0) return true;
+    const uniqueHead = new Set(headNonEmpty.map(s => String(s).trim().toLowerCase()));
+    return headNumeric < headNonEmpty.length && uniqueHead.size === headNonEmpty.length;
+  }
+
+  function parseTable(text, options = {}) {
+    const mode = options.format && options.format !== 'auto' ? options.format : null;
+    const html = options.html || '';
+    if (mode === 'html' || (!mode && html && /<(?:table|tr|td|th)\b/i.test(html))) {
+      const fromHtml = parseHtmlTable(html || text);
+      if (fromHtml) {
+        return {
+          format: 'html',
+          rows: fromHtml.rows,
+          suggestedHeader: guessHasHeader(fromHtml.rows, fromHtml.headerHint)
+        };
+      }
+    }
+    const raw = normalizeLineEndings(text);
+    if (!raw.trim()) return { format: mode || 'tsv', rows: [], suggestedHeader: false };
+    const fmt = mode === 'html' ? detectFormat(raw, '') : (mode || detectFormat(raw, ''));
+    let rows = [];
+    let headerHint = false;
+    if (fmt === 'html') {
+      const parsed = parseHtmlTable(raw);
+      if (parsed) {
+        rows = parsed.rows;
+        headerHint = parsed.headerHint;
+      } else {
+        rows = parseDelimited(raw, '\t');
+      }
+    } else if (fmt === 'tsv') {
+      rows = parseDelimited(raw, '\t');
+    } else if (fmt === 'csv') {
+      rows = parseDelimited(raw, ',');
+    } else if (fmt === 'semicolon') {
+      rows = parseDelimited(raw, ';');
+    } else if (fmt === 'markdown') {
+      const lines = raw.split('\n').filter(l => l.trim() !== '');
+      headerHint = lines.some(l => isMarkdownSeparatorLine(l, '|'));
+      rows = parseMarkdownTable(raw);
+    } else if (fmt === 'spaces') {
+      rows = parseSpaceAligned(raw);
+    } else {
+      rows = parseDelimited(raw, '\t');
+    }
+    return {
+      format: fmt,
+      rows: rectangularize(rows),
+      suggestedHeader: guessHasHeader(rows, headerHint)
+    };
+  }
+
+  function stripThousandsFromValue(value) {
+    const raw = String(value ?? '');
+    const trimmed = raw.trim();
+    if (!trimmed) return raw;
+    const m = NUM_WITH_COMMAS_RE.exec(trimmed);
+    if (m) {
+      return (m[1] || '') + m[2].replaceAll(',', '') + (m[3] || '');
+    }
+    const p = ACCT_PAREN_RE.exec(trimmed);
+    if (p) {
+      return '(' + (p[1] || '') + p[2].replaceAll(',', '') + (p[3] || '') + ')';
+    }
+    return raw;
+  }
+
+  function cleanCell(value, options) {
+    let out = String(value ?? '').replace(ZERO_WIDTH_RE, '');
+    if (options.trim) {
+      out = out.replace(/\u00A0/g, ' ').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+    }
+    if (options.stripThousands) {
+      out = stripThousandsFromValue(out);
+    }
+    return out;
+  }
+
+  function transposeMatrix(rows) {
+    if (!rows.length) return [];
+    const cols = rows[0].length;
+    const out = [];
+    for (let c = 0; c < cols; c++) {
+      const newRow = [];
+      for (let r = 0; r < rows.length; r++) newRow.push(rows[r][c] ?? '');
+      out.push(newRow);
+    }
+    return out;
+  }
+
+  function transformTable(rawRows, options = {}) {
+    if (!rawRows || !rawRows.length) return { rows: [], colCount: 0, rowCount: 0, emptyRemoved: 0 };
+    const cleanOpts = {
+      trim: options.trim !== false,
+      stripThousands: Boolean(options.stripThousands)
+    };
+    const skipEmpty = options.skipEmpty !== false;
+    let emptyRemoved = 0;
+    let rows = [];
+    for (let i = 0; i < rawRows.length; i++) {
+      const cleaned = rawRows[i].map(cell => cleanCell(cell, cleanOpts));
+      if (skipEmpty && cleaned.every(c => c.trim() === '')) {
+        emptyRemoved++;
+        continue;
+      }
+      rows.push(cleaned);
+    }
+    rows = rectangularize(rows);
+    if (options.transpose) {
+      rows = transposeMatrix(rows);
+    }
+    const colCount = rows.length ? rows[0].length : 0;
+    return { rows, colCount, rowCount: rows.length, emptyRemoved };
+  }
+
+  function filterColumns(rows, excludedSet) {
+    if (!rows.length) return [];
+    const cols = rows[0].length;
+    const keep = [];
+    for (let c = 0; c < cols; c++) {
+      if (!excludedSet || !excludedSet.has(c)) keep.push(c);
+    }
+    if (!keep.length) return [];
+    return rows.map(row => keep.map(c => row[c] ?? ''));
+  }
+
+  function quoteCsvField(value) {
+    const s = String(value ?? '');
+    if (/[",\r\n]/.test(s) || /^\s|\s$/.test(s)) {
+      return '"' + s.replaceAll('"', '""') + '"';
+    }
+    return s;
+  }
+
+  function toCSV(rows, includeBom = true) {
+    const body = rows.map(r => r.map(quoteCsvField).join(',')).join('\r\n');
+    return (includeBom ? '\uFEFF' : '') + body;
+  }
+
+  function toTSV(rows) {
+    return rows
+      .map(r => r.map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t'))
+      .join('\r\n');
+  }
+
+  function escapeMdCell(value) {
+    return String(value ?? '').replace(/\|/g, '\\|').replace(/\r\n?|\n/g, '<br>');
+  }
+
+  function toMarkdown(rows, hasHeader = true) {
+    if (!rows.length || !rows[0].length) return '';
+    const colCount = rows[0].length;
+    const header = hasHeader
+      ? rows[0]
+      : Array.from({ length: colCount }, (_, i) => 'Col ' + (i + 1));
+    const body = hasHeader ? rows.slice(1) : rows;
+    const aligns = Array.from({ length: colCount }, (_, c) => {
+      const sample = body.map(r => String(r[c] ?? '').trim()).filter(Boolean);
+      if (sample.length >= 1 && sample.every(v => PLAIN_NUMBER_RE.test(v))) return '---:';
+      return '---';
+    });
+    const lines = [
+      '| ' + header.map(escapeMdCell).join(' | ') + ' |',
+      '| ' + aligns.join(' | ') + ' |',
+      ...body.map(r => '| ' + r.map(escapeMdCell).join(' | ') + ' |')
+    ];
+    return lines.join('\n');
+  }
+
+  function uniqueKeys(headers) {
+    const used = new Set();
+    return headers.map((raw, i) => {
+      const base = String(raw ?? '').trim() || ('column_' + (i + 1));
+      let key = base;
+      let n = 2;
+      while (used.has(key)) {
+        key = base + '_' + n;
+        n++;
+      }
+      used.add(key);
+      return key;
+    });
+  }
+
+  function toJSON(rows, hasHeader = true) {
+    if (!rows.length) return '[]';
+    if (!hasHeader) return JSON.stringify(rows, null, 2);
+    const keys = uniqueKeys(rows[0]);
+    const list = rows.slice(1).map(row => {
+      const obj = {};
+      for (let c = 0; c < keys.length; c++) obj[keys[c]] = row[c] ?? '';
+      return obj;
+    });
+    return JSON.stringify(list, null, 2);
+  }
+
+  return {
+    parseHtmlTable,
+    parseDelimited,
+    parseMarkdownTable,
+    parseSpaceAligned,
+    detectFormat,
+    guessHasHeader,
+    parseTable,
+    stripThousandsFromValue,
+    cleanCell,
+    transposeMatrix,
+    transformTable,
+    filterColumns,
+    toCSV,
+    toTSV,
+    toMarkdown,
+    toJSON
+  };
+});
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
-const storageKey = 'table-to-csv.language';
+const LANG_KEY = 'table-to-csv.language';
+const PREFS_KEY = 'table-to-csv.prefs';
+const PREFS_SCHEMA = 1;
+const PREVIEW_CAP = 200;
+const CANONICAL_URL = 'https://peterkuo.github.io/table-to-csv/';
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastMsg = el('toastMsg');
+const toastUndo = el('toastUndo');
+
+const inputText = el('inputText');
+const formatSelect = el('formatSelect');
+const detectedBadge = el('detectedBadge');
+const statsText = el('statsText');
+const previewScroll = el('previewScroll');
+const previewTable = el('previewTable');
+const emptyState = el('emptyState');
+const previewFooter = el('previewFooter');
+const truncatedNote = el('truncatedNote');
+const showAllRowsBtn = el('showAllRowsBtn');
+const restoreColsBtn = el('restoreColsBtn');
+
+const optHeader = el('optHeader');
+const optTrim = el('optTrim');
+const optStripThousands = el('optStripThousands');
+const optSkipEmpty = el('optSkipEmpty');
+const optTranspose = el('optTranspose');
+
+const exportCsvBtn = el('exportCsvBtn');
+const copyTsvBtn = el('copyTsvBtn');
+const exportTsvBtn = el('exportTsvBtn');
+const exportMdBtn = el('exportMdBtn');
+const exportJsonBtn = el('exportJsonBtn');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoHandler = null;
+let showAllRows = false;
+let lastClearedSnapshot = null;
+
+// Core table state (memory only — never persisted or uploaded).
+const state = {
+  rawHtml: '',
+  detectedFormat: 'tsv',
+  parsedRows: [],
+  transformedRows: [],
+  emptyRemoved: 0,
+  excludedCols: new Set(),
+  hasHeader: true,
+  transpose: false,
+  userTouchedHeader: false
+};
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tr(key, vars) {
+  const dict = messages[currentLang()] || messages.en;
+  let text = dict[key] ?? messages.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.replaceAll('{' + k + '}', String(v));
+    }
+  }
+  return text;
+}
+
+function showToast(message, options = {}) {
+  if (!toast || !toastMsg) return;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  const durationMs = options.durationMs ?? (options.onUndo ? 4500 : 1800);
+  undoHandler = typeof options.onUndo === 'function' ? options.onUndo : null;
+  toastMsg.textContent = String(message ?? '');
+  if (toastUndo) toastUndo.hidden = !undoHandler;
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, durationMs);
 }
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (toastUndo) toastUndo.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
+// Defensive global error escape hatch.
+window.addEventListener('error', () => {
+  showToast(tr('errorGeneric'), { durationMs: 4000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast(tr('errorGeneric'), { durationMs: 4000 });
+});
+
+function loadPrefs() {
+  const defaults = { schemaVersion: PREFS_SCHEMA, trim: true, stripThousands: true, skipEmpty: true };
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== PREFS_SCHEMA) return defaults;
+    return {
+      schemaVersion: PREFS_SCHEMA,
+      trim: typeof parsed.trim === 'boolean' ? parsed.trim : true,
+      stripThousands: typeof parsed.stripThousands === 'boolean' ? parsed.stripThousands : true,
+      skipEmpty: typeof parsed.skipEmpty === 'boolean' ? parsed.skipEmpty : true
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      schemaVersion: PREFS_SCHEMA,
+      trim: Boolean(optTrim.checked),
+      stripThousands: Boolean(optStripThousands.checked),
+      skipEmpty: Boolean(optSkipEmpty.checked)
+    }));
+  } catch {}
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+const savedPrefs = loadPrefs();
+optTrim.checked = savedPrefs.trim;
+optStripThousands.checked = savedPrefs.stripThousands;
+optSkipEmpty.checked = savedPrefs.skipEmpty;
+
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function formatLabel(fmt) {
+  const map = {
+    html: 'fmtHtml',
+    tsv: 'fmtTsv',
+    csv: 'fmtCsv',
+    semicolon: 'fmtSemi',
+    markdown: 'fmtMd',
+    spaces: 'fmtSpaces'
+  };
+  return tr(map[fmt] || 'fmtAuto');
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  const code = currentLang();
+  const t = messages[code] || messages.en;
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle || messages.en.appTitle;
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  formatSelect.setAttribute('aria-label', tr('formatLabel'));
+  el('cleanOptionsGroup').setAttribute('aria-label', tr('cleanOptionsLabel'));
+  el('exportBar').setAttribute('aria-label', tr('exportBarLabel'));
+  inputText.setAttribute('placeholder', tr('inputPlaceholder'));
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    node.textContent = t[key] ?? messages.en[key] ?? node.textContent;
+  }
+
   const fb = el('feedback');
   if (fb) {
     const ver = typeof RELEASE === 'string' ? RELEASE : '';
     const params = new URLSearchParams({ app: 'table-to-csv', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+
+  renderStatusAndTable();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+el('close').onclick = () => dialog.close();
+document.addEventListener('keydown', e => {
+  if (e.key === '?' && !dialog.open) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+    e.preventDefault();
+    dialog.showModal();
+  }
+});
+
+function hasWorkInProgress() {
+  return state.parsedRows.length > 0 || inputText.value.trim().length > 0;
+}
+window.hasWorkInProgress = hasWorkInProgress;
+
+function reparse(resetExclusions = false) {
+  const parsed = TableParser.parseTable(inputText.value, {
+    format: formatSelect.value,
+    html: state.rawHtml
+  });
+  state.detectedFormat = parsed.format;
+  state.parsedRows = parsed.rows;
+  if (resetExclusions) {
+    state.excludedCols.clear();
+    showAllRows = false;
+  }
+  if (!state.userTouchedHeader) {
+    state.hasHeader = parsed.suggestedHeader;
+    optHeader.checked = state.hasHeader;
+  }
+  recompute(false);
+}
+
+function recompute(clearExclusions = false) {
+  const transformed = TableParser.transformTable(state.parsedRows, {
+    trim: optTrim.checked,
+    stripThousands: optStripThousands.checked,
+    skipEmpty: optSkipEmpty.checked,
+    transpose: state.transpose
+  });
+  state.transformedRows = transformed.rows;
+  state.emptyRemoved = transformed.emptyRemoved;
+
+  if (clearExclusions) {
+    state.excludedCols.clear();
+  } else {
+    for (const colIdx of [...state.excludedCols]) {
+      if (colIdx >= transformed.colCount) state.excludedCols.delete(colIdx);
+    }
+  }
+  renderStatusAndTable();
+}
+
+function getExportMatrix() {
+  return TableParser.filterColumns(state.transformedRows, state.excludedCols);
+}
+
+function renderStatusAndTable() {
+  const rows = state.transformedRows;
+  const totalRows = rows.length;
+  const totalCols = totalRows ? rows[0].length : 0;
+  const keptCols = Math.max(0, totalCols - state.excludedCols.size);
+  const hasInput = state.parsedRows.length > 0;
+
+  if (hasInput) {
+    detectedBadge.textContent = formatLabel(state.detectedFormat);
+    statsText.textContent = tr('statsSummary', { rows: totalRows, kept: keptCols, total: totalCols });
+  } else {
+    detectedBadge.textContent = '';
+    statsText.textContent = '';
+  }
+
+  optTranspose.setAttribute('aria-pressed', state.transpose ? 'true' : 'false');
+  restoreColsBtn.hidden = !(hasInput && state.excludedCols.size > 0);
+
+  const canExport = hasInput && totalRows > 0 && keptCols > 0;
+  exportCsvBtn.disabled = !canExport;
+  copyTsvBtn.disabled = !canExport;
+  exportTsvBtn.disabled = !canExport;
+  exportMdBtn.disabled = !canExport;
+  exportJsonBtn.disabled = !canExport;
+
+  if (!hasInput || totalRows === 0) {
+    emptyState.hidden = false;
+    previewTable.hidden = true;
+    previewTable.textContent = '';
+    previewFooter.hidden = true;
+    showAllRowsBtn.hidden = true;
+    return;
+  }
+
+  emptyState.hidden = true;
+  previewTable.hidden = false;
+
+  const hasHeader = optHeader.checked && totalRows >= 1;
+  const dataStart = hasHeader ? 1 : 0;
+  const totalDataRows = Math.max(0, totalRows - dataStart);
+  const limit = showAllRows ? totalDataRows : Math.min(PREVIEW_CAP, totalDataRows);
+  const isTruncated = totalDataRows > limit;
+
+  const frag = document.createDocumentFragment();
+  const thead = document.createElement('thead');
+  const headTr = document.createElement('tr');
+  const cornerTh = document.createElement('th');
+  cornerTh.className = 'row-num';
+  cornerTh.scope = 'col';
+  cornerTh.textContent = '#';
+  headTr.appendChild(cornerTh);
+
+  for (let c = 0; c < totalCols; c++) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    const excluded = state.excludedCols.has(c);
+    if (excluded) th.classList.add('col-excluded');
+
+    const label = document.createElement('label');
+    label.className = 'col-toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !excluded;
+    const rawHeader = hasHeader ? rows[0][c] : tr('colFallback', { n: c + 1 });
+    const displayHeader = rawHeader || tr('colFallback', { n: c + 1 });
+    cb.setAttribute('aria-label', tr('toggleColAria', { name: displayHeader }));
+    cb.dataset.colIndex = String(c);
+    cb.onchange = () => {
+      if (cb.checked) state.excludedCols.delete(c);
+      else state.excludedCols.add(c);
+      renderStatusAndTable();
+    };
+
+    const span = document.createElement('span');
+    span.className = 'col-title';
+    span.textContent = displayHeader;
+    span.title = displayHeader;
+
+    label.append(cb, span);
+    th.appendChild(label);
+    headTr.appendChild(th);
+  }
+  thead.appendChild(headTr);
+  frag.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  for (let i = 0; i < limit; i++) {
+    const r = dataStart + i;
+    const trEl = document.createElement('tr');
+    const numTd = document.createElement('td');
+    numTd.className = 'row-num';
+    numTd.textContent = String(i + 1);
+    trEl.appendChild(numTd);
+
+    const row = rows[r];
+    for (let c = 0; c < totalCols; c++) {
+      const td = document.createElement('td');
+      if (state.excludedCols.has(c)) td.classList.add('col-excluded');
+      td.textContent = row[c] ?? '';
+      trEl.appendChild(td);
+    }
+    tbody.appendChild(trEl);
+  }
+  frag.appendChild(tbody);
+
+  previewTable.textContent = '';
+  previewTable.appendChild(frag);
+
+  const showFooter = isTruncated || (hasInput && keptCols === 0);
+  previewFooter.hidden = !showFooter;
+  if (keptCols === 0) {
+    truncatedNote.textContent = tr('noColsSelected');
+    showAllRowsBtn.hidden = true;
+  } else if (isTruncated) {
+    truncatedNote.textContent = tr('previewTruncated', { shown: limit, total: totalDataRows });
+    showAllRowsBtn.hidden = false;
+  } else {
+    truncatedNote.textContent = '';
+    showAllRowsBtn.hidden = true;
+  }
+}
+
+function applyPastedPayload(plain, html) {
+  const hasHtmlTable = Boolean(html && TableParser.parseHtmlTable(html));
+  state.rawHtml = hasHtmlTable ? html : '';
+  state.userTouchedHeader = false;
+  if (hasHtmlTable) {
+    const parsedHtml = TableParser.parseHtmlTable(html);
+    inputText.value = TableParser.toTSV(parsedHtml.rows);
+    formatSelect.value = 'auto';
+  } else {
+    inputText.value = plain;
+  }
+  reparse(true);
+  if (state.parsedRows.length > 0) {
+    showToast(tr('parsedToast', { fmt: formatLabel(state.detectedFormat), rows: state.transformedRows.length }));
+  }
+}
+
+// Intercept paste directly in textarea to preserve rich text/html tables automatically.
+inputText.addEventListener('paste', e => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  const html = cd.getData('text/html') || '';
+  const plain = cd.getData('text/plain') || '';
+  if (html && /<(?:table|tr|td|th)\b/i.test(html)) {
+    const parsed = TableParser.parseHtmlTable(html);
+    if (parsed && parsed.rows.length > 0) {
+      e.preventDefault();
+      applyPastedPayload(plain, html);
+      return;
+    }
+  }
+  // Plain paste: let textarea update naturally or parse immediately via microtask.
+  state.rawHtml = '';
+  state.userTouchedHeader = false;
+  setTimeout(() => reparse(true), 0);
+});
+
+inputText.addEventListener('input', () => {
+  state.rawHtml = '';
+  if (!inputText.value.trim()) state.userTouchedHeader = false;
+  reparse(false);
+});
+
+formatSelect.onchange = () => {
+  reparse(false);
+};
+
+optHeader.onchange = () => {
+  state.userTouchedHeader = true;
+  state.hasHeader = optHeader.checked;
+  renderStatusAndTable();
+};
+
+optTrim.onchange = () => { savePrefs(); recompute(false); };
+optStripThousands.onchange = () => { savePrefs(); recompute(false); };
+optSkipEmpty.onchange = () => { savePrefs(); recompute(false); };
+
+optTranspose.onclick = () => {
+  state.transpose = !state.transpose;
+  recompute(true);
+};
+
+restoreColsBtn.onclick = () => {
+  state.excludedCols.clear();
+  renderStatusAndTable();
+};
+
+showAllRowsBtn.onclick = () => {
+  showAllRows = true;
+  renderStatusAndTable();
+};
+
+el('pasteBtn').onclick = async () => {
+  if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+    try {
+      const items = await navigator.clipboard.read();
+      let html = '';
+      let plain = '';
+      for (const item of items) {
+        if (!html && item.types.includes('text/html')) {
+          html = await (await item.getType('text/html')).text();
+        }
+        if (!plain && item.types.includes('text/plain')) {
+          plain = await (await item.getType('text/plain')).text();
+        }
+      }
+      if (html || plain) {
+        applyPastedPayload(plain, html);
+        return;
+      }
+    } catch {}
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+    try {
+      const plain = await navigator.clipboard.readText();
+      if (plain) {
+        applyPastedPayload(plain, '');
+        return;
+      }
+    } catch {}
+  }
+  inputText.focus();
+  showToast(tr('pasteManualHint'), { durationMs: 2800 });
+};
+
+const SAMPLE_HTML =
+  '<table><thead><tr><th>  Item  </th><th>Region</th><th>Revenue (TWD)</th><th>YoY</th><th>Internal Note</th></tr></thead>' +
+  '<tbody>' +
+  '<tr><td>  Taiwan Oolong  </td><td>Taipei, Taiwan</td><td>NT$12,450</td><td>+18.5%</td><td>keep-check</td></tr>' +
+  '<tr><td></td><td></td><td></td><td></td><td></td></tr>' +
+  '<tr><td>Sun Cake Box</td><td>Taichung, Taiwan</td><td>NT$8,900</td><td>+9.2%</td><td>ok</td></tr>' +
+  '<tr><td>Pineapple Pastry</td><td>Tainan, Taiwan</td><td>(1,250)</td><td>-2.4%</td><td>refund</td></tr>' +
+  '<tr><td>Drip Coffee Bag</td><td>Kaohsiung, Taiwan</td><td>NT$1,054,320</td><td>+31.0%</td><td>wholesale</td></tr>' +
+  '</tbody></table>';
+
+el('sampleBtn').onclick = () => {
+  formatSelect.value = 'auto';
+  state.transpose = false;
+  state.userTouchedHeader = false;
+  applyPastedPayload('', SAMPLE_HTML);
+  previewScroll.scrollTop = 0;
+};
+
+el('clearBtn').onclick = () => {
+  if (!inputText.value && !state.rawHtml && !state.parsedRows.length) return;
+  lastClearedSnapshot = {
+    text: inputText.value,
+    rawHtml: state.rawHtml,
+    format: formatSelect.value,
+    hasHeader: optHeader.checked,
+    userTouchedHeader: state.userTouchedHeader,
+    transpose: state.transpose,
+    excludedCols: new Set(state.excludedCols)
+  };
+  inputText.value = '';
+  state.rawHtml = '';
+  state.parsedRows = [];
+  state.transformedRows = [];
+  state.excludedCols.clear();
+  state.transpose = false;
+  state.userTouchedHeader = false;
+  formatSelect.value = 'auto';
+  showAllRows = false;
+  renderStatusAndTable();
+  showToast(tr('clearedToast'), {
+    durationMs: 4500,
+    onUndo: () => {
+      if (!lastClearedSnapshot) return;
+      const snap = lastClearedSnapshot;
+      lastClearedSnapshot = null;
+      inputText.value = snap.text;
+      state.rawHtml = snap.rawHtml;
+      formatSelect.value = snap.format;
+      state.transpose = snap.transpose;
+      state.userTouchedHeader = snap.userTouchedHeader;
+      optHeader.checked = snap.hasHeader;
+      reparse(false);
+      state.excludedCols = new Set(snap.excludedCols);
+      renderStatusAndTable();
+    }
+  });
+};
+
+function timestampTag() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+
+function downloadFile(content, ext, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', 'table-to-csv-' + timestampTag() + '.' + ext);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    }
+  } catch {}
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand('copy');
+    tmp.remove();
+    if (ok) {
+      showToast(okMsg);
+      return true;
+    }
+  } catch {}
+  showToast(tr('copyFailed'));
+  return false;
+}
+
+exportCsvBtn.onclick = () => {
+  const matrix = getExportMatrix();
+  if (!matrix.length) return;
+  downloadFile(TableParser.toCSV(matrix, true), 'csv', 'text/csv;charset=utf-8');
+  showToast(tr('exportedToast', { fmt: 'CSV (UTF-8 BOM)' }));
+};
+
+copyTsvBtn.onclick = () => {
+  const matrix = getExportMatrix();
+  if (!matrix.length) return;
+  copyText(TableParser.toTSV(matrix), tr('copiedTsvToast'));
+};
+
+exportTsvBtn.onclick = () => {
+  const matrix = getExportMatrix();
+  if (!matrix.length) return;
+  downloadFile(TableParser.toTSV(matrix), 'tsv', 'text/tab-separated-values;charset=utf-8');
+  showToast(tr('exportedToast', { fmt: 'TSV' }));
+};
+
+exportMdBtn.onclick = () => {
+  const matrix = getExportMatrix();
+  if (!matrix.length) return;
+  downloadFile(TableParser.toMarkdown(matrix, optHeader.checked), 'md', 'text/markdown;charset=utf-8');
+  showToast(tr('exportedToast', { fmt: 'Markdown' }));
+};
+
+exportJsonBtn.onclick = () => {
+  const matrix = getExportMatrix();
+  if (!matrix.length) return;
+  downloadFile(TableParser.toJSON(matrix, optHeader.checked), 'json', 'application/json;charset=utf-8');
+  showToast(tr('exportedToast', { fmt: 'JSON' }));
+};
+
+el('shareAppBtn').onclick = () => {
+  copyText(CANONICAL_URL, tr('linkCopiedToast'));
+};
+
+translate();
 </script>
 </body>
 </html>

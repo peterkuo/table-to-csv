@@ -1,32 +1,40 @@
-# table-to-csv
+# Table to CSV
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+A simple, offline-ready static web tool for cleaning copied tables and exporting them to UTF-8 BOM CSV (opens cleanly in Windows Excel with zero garbled CJK characters), TSV, Markdown, or JSON.
+
+> Status: `v001 · Beta` — local build and automated verification complete; pending GitHub repository creation & Pages deployment (expected at `https://peterkuo.github.io/table-to-csv/`). Explore other tools in the [Web Apps directory](https://peterkuo.github.io/webApps/).
+
+## Features
+
+- **Universal paste & auto-detection**: paste rich HTML tables (`text/html`, including nested wrapper tables, `colspan`/`rowspan`, and `<br>`), Excel/Google Sheets TSV, RFC 4180 CSV (`,` or `;`), Markdown pipe tables, ASCII/Unicode box tables, or space-aligned PDF/CLI tables.
+- **Interactive preview & cleanup**:
+  - Toggle column checkboxes directly in the preview header to exclude unwanted fields (with one-click restore).
+  - Toggle **Header row**, **Trim spaces** (also cleans NBSP, zero-width chars, and inner line breaks), **Strip thousands `,`** (numeric/currency values only — preserves prose commas like `"Taipei, Taiwan"`), **Skip empty rows**, and **Transpose**.
+  - **Clear** supports a 4.5-second **Undo** toast to restore text, options, transpose state, and excluded columns.
+- **Exports**:
+  - **CSV (UTF-8 BOM)** (`\uFEFF` + RFC 4180 CRLF quoting for Windows Excel compatibility).
+  - **Copy TSV** & **Download TSV** for instant pasting into Excel or Google Sheets.
+  - **Markdown** (GFM pipe table with escaped pipes and numeric right alignment).
+  - **JSON** (array of objects with deduplicated keys when header row is enabled, or array of arrays otherwise).
+- **100% local & private**: pasted tables stay in memory only — never written to browser storage and never uploaded anywhere.
+
+## Languages
+
+Beta `v001` provides full **English (`en`)** and **Traditional Chinese (`zh-TW`)** UI translations, with English fallback for tool-specific strings in the other 16 locales. All 18 locales are already provided for shared help/install/update chrome and in `tools/directory-names.json`.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/table-to-csv/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+Once deployed on the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/table-to-csv/`. The request uses a fixed title and a random cache buster, excluding URL parameters, fragments, pasted data, and user actions. Local previews, offline launches, and downloaded files skip counting.
 
 ## Updates and offline use
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy and updates only via **? → Check for updates and install**. Both modes work offline using their last complete cached copy.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+Press **Ctrl+S**, **⌘S**, or **? → Download offline HTML** to save a standalone fixed-version HTML file that works completely offline even via `file://`.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. Run from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
@@ -34,9 +42,7 @@ node --test tools/verify.mjs
 node tools/preview.mjs
 ```
 
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
+Preview opens at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). All 18 public directory names are filled in `tools/directory-names.json`.
 
 ## Author and license
 
